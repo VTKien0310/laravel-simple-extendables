@@ -114,10 +114,17 @@ For Laravel < 11, register the library's service provider in `config/app.php`
 - Providers/
     - ExtendableServiceProvider.php: the library service provider
 - Templates/
+    - Doc/
+        - architecture-and-coding.md: architecture and coding conventions template
+        - git.md: Git conventions template
     - Lang/
         - validation.php: validation error code template
     - Readme/
         - README.md: readme template
+    - Skills/: project-agnostic agent skills; copy into the project's skills directory (e.g. `.agents/skills/`,
+      `.claude/skills/`, `.junie/skills/`)
+        - interview/: interview the user about a plan, design, or decision until every branch is settled
+        - technical-writing/: write, edit, or review documentation, PR descriptions, and commit messages
 - extendable_helpers.php: reusable and handy helper functions
 
 ## Configuration

@@ -334,7 +334,6 @@ $staleBefore = CarbonImmutable::now()->subDays((int) config('article.draft_reten
 $drafts = $staleArticleDraftQuery->handle(Article::query(), $staleBefore)->get();
 ```
 
-
 Count Query examples, one per option:
 
 ```php
@@ -700,7 +699,8 @@ When several classes check the same field, or the same group of related fields, 
 
 - Name the class after what it validates, with the `Field` suffix, for example `ArticleTitleField`.
 - Give it one public static method, `rules()`. It returns the rules keyed by request field, ready to spread into
-  `Validator::make()`.
+  `Validator::make()`. `rules()` is the Field's only public member: private helpers and private constants that build
+  the rules are fine. Reading the validated input, for example checking whether a flag is on, belongs to the Validator.
 - One Field covers one field, or one group of fields that always go together, such as an address and its parts.
 - When callers differ, pass the difference as a parameter: the request key, whether the field is required, or a
   leading condition such as `exclude_unless`. Do not copy the Field to change it.

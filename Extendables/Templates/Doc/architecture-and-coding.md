@@ -596,7 +596,8 @@ Route::prefix('api/admin')
     });
 ```
 
-An endpoint group's routes file declares paths relative to the module prefix.
+An endpoint group's routes file declares paths relative to the module prefix. Route names, like paths, use
+kebab-case segments, so the multi-word `schedulePublication` action gets the name `schedule-publication`.
 
 ```php
 // app/Http/Admin/Endpoints/Article/admin-article-routes.php
@@ -606,6 +607,7 @@ Route::controller(AdminArticleController::class)
     ->group(function () {
         Route::get('/', 'index')->name('index');
         Route::post('{article}/publish', 'publish')->name('publish');
+        Route::post('{article}/schedule-publication', 'schedulePublication')->name('schedule-publication');
     });
 ```
 

@@ -224,6 +224,9 @@ class Article extends Model
     - Anything that decides behavior — policy tables, permissions, mappings to other enums or types, predicates such
       as `isX()` — is business logic and belongs in an Action (`app/Features/{Feature}/Actions/`) that takes the enum
       as input, the same rule as for accessors.
+- Enum values: to list a backed enum's values, write `collect(SomeEnum::cases())->toEnumValues()` (add `->all()`
+  for an array). Don't use `array_column(SomeEnum::cases(), 'value')` or
+  `array_map(fn ($case) => $case->value, SomeEnum::cases())`.
 
 Example:
 
@@ -917,7 +920,7 @@ class ArticleStatusFilter extends Filter
 
     public function handle(EloquentBuilder|Builder $builder, FilterCondition $filterCondition): Builder|EloquentBuilder
     {
-        $statuses = $this->integerValues($filterCondition, array_column(ArticleStatusEnum::cases(), 'value'));
+        $statuses = $this->integerValues($filterCondition, collect(ArticleStatusEnum::cases())->toEnumValues()->all());
 
         return $statuses === []
             ? $builder
@@ -1079,8 +1082,8 @@ collection resource only names its item resource.
 - Should return an array or a collection of items through a `CollectionJsonResource` subclass that names its item
   resource in `$collects`, rather than mapping each item to an item resource (`->map(fn ($x) => new XResource($x))`).
   For a per-item argument, use `mapBy()`.
-- Must not call `resolve()` on another resource. To use another resource's data, nest the resource as a value
-  (Laravel resolves it when the response is serialized), call its `handle()`, or extend it and spread
+- Must not call `resolve()` on another resource. To use another resource's data, nest the resource as a value (Laravel
+  resolves it when the response is serialized), call its `handle()`, or extend it and spread
   `parent::handle()`; when extending, pass any extra per-item value through the subclass's constructor.
 
 ```php

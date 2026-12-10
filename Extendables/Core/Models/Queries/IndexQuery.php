@@ -28,6 +28,8 @@ class IndexQuery
     /**
      * @param  Filter[]  $allowedFilters
      * @param  Sort[]  $allowedSorts
+     * @param  bool  $applySortPriority  Whether the `sort_priority` query parameter orders the row with that `id`
+     *                                   first, before the client and default sorts. When false, it is ignored.
      */
     public function handle(
         Builder|EloquentBuilder $builder,
@@ -35,10 +37,15 @@ class IndexQuery
         array $allowedSorts = [],
         ?SelectByOnlyQueryStringValueObject $selectByOnlyQueryStringValueObject = null,
         array $eagerLoadableCounts = [],
-        array $eagerLoadableRelations = []
+        array $eagerLoadableRelations = [],
+        bool $applySortPriority = true
     ): Builder|EloquentBuilder {
         $builder = $this->applyFilter($builder, $allowedFilters);
-        $builder = $this->applySortPriority($builder);
+
+        if ($applySortPriority) {
+            $builder = $this->applySortPriority($builder);
+        }
+
         $builder = $this->applySort($builder, $allowedSorts);
 
         if ($selectByOnlyQueryStringValueObject) {

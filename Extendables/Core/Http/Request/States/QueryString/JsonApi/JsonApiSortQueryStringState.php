@@ -58,8 +58,19 @@ class JsonApiSortQueryStringState implements SortQueryStringState
     /**
      * @inheritDoc
      */
-    function getSortConditions(): array
+    public function getSortConditions(): array
     {
         return $this->sorts;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function hasAllowedSortCondition(array $allowedSorts): bool
+    {
+        return array_any(
+            $this->sorts,
+            fn (SortCondition $sortCondition): bool => array_key_exists($sortCondition->field, $allowedSorts)
+        );
     }
 }

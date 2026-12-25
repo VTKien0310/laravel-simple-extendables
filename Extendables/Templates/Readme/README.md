@@ -170,7 +170,7 @@ php artisan db:seed --class=DevelopmentSeeder
 
 ## Code quality
 
-To run both the code style fixer and tests at the same time:
+To run the tests, the code style fixer, and the static analysis in one command:
 
 ```shell 
 composer code-quality
@@ -189,7 +189,7 @@ composer code-quality
 - Run tests with:
 
 ```shell 
-composer pest-test
+composer test
 ```
 
 ## Filesystem

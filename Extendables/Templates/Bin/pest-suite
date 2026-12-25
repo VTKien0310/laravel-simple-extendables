@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+#
+# Runs the whole Pest suite in two phases:
+#
+#   1. every test outside the `serial` group, on parallel workers
+#   2. the `serial` group, in one process
+#
+# The `serial` group is defined in tests/Pest.php. The serial phase runs even when the parallel phase fails, and
+# `php artisan optimize` always runs last, so one invocation reports every failure and leaves the caches rebuilt.
+#
+# Usage (inside the environment that runs the project's PHP):
+#
+#   composer test                       # 2 workers, or one per core on a smaller machine
+#   PEST_PROCESSES=1 composer test      # no parallelism: the whole suite in one process
+#   composer test -- --compact          # extra arguments go to both phases
+#
+# Two workers are safe only when each has its own copy of every external state the tests change. Use one process when:
+#
+#   - The tests flush Redis and the workers share its databases. `FLUSHDB` ignores key prefixes, so the workers
+#     wipe each other's data and fail at random.
+#   - The workers cannot each have their own SQL database, for example because the test database user may not create
+#     the `<name>_test_<worker>` databases that Laravel uses for parallel tests.
+#   - Most tests use another shared resource, such as a fixed directory. When only a few do, put those in the `serial`
+#     group instead.
+#   - The machine does not have enough memory for two workers. Each may use up to MEMORY_LIMIT.
+#   - You are checking whether a random failure comes from running in parallel.
+#
+# Set MAX_PROCESSES to 1 below when the reason is permanent. Use `PEST_PROCESSES=1` for a single run.
+#
+# Do not pass `--retry`, `--flaky` or `--todo`: Pest drops `--parallel` without a warning when it sees them.
+
+set -uo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+# Each worker needs its own pair of Redis databases, and only two pairs are reserved for tests
+# (tests/Support/ParallelWorkerRedisDatabases.php).
+readonly MAX_PROCESSES=2
+readonly MEMORY_LIMIT=1G
+
+cores="$(nproc 2>/dev/null || echo 1)"
+processes="${PEST_PROCESSES:-$((cores < MAX_PROCESSES ? cores : MAX_PROCESSES))}"
+
+if ! [[ "$processes" =~ ^[1-9][0-9]*$ ]] || ((processes > MAX_PROCESSES)); then
+    echo "PEST_PROCESSES must be a number from 1 to $MAX_PROCESSES, got '$processes'." >&2
+    exit 2
+fi
+
+# The development environment can enable Xdebug, which slows every PHP process down. `composer test:coverage` does not
+# use this script.
+export XDEBUG_MODE=off
+
+rebuild_caches() {
+    php artisan optimize >/dev/null || echo 'WARNING: php artisan optimize failed after the test run.' >&2
+}
+
+# A cached configuration would point the tests at the development databases.
+php artisan optimize:clear >/dev/null || {
+    echo 'php artisan optimize:clear failed; the tests did not run.' >&2
+    exit 1
+}
+
+trap rebuild_caches EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+if ((processes == 1)); then
+    php -d "memory_limit=$MEMORY_LIMIT" vendor/bin/pest "$@"
+    exit $?
+fi
+
+parallel_status=0
+serial_status=0
+
+echo "==> Parallel phase: $processes workers, every test outside the 'serial' group"
+# The parent process loads every test file to build the suite, so it needs the memory limit too. `-d memory_limit`
+# does not reach the workers; `--passthru-php` does. Laravel reads LARAVEL_PARALLEL_TESTING from the real environment
+# in the parent process, where Pest only sets `$_ENV`.
+LARAVEL_PARALLEL_TESTING=1 php -d "memory_limit=$MEMORY_LIMIT" vendor/bin/pest \
+    --parallel \
+    --processes="$processes" \
+    --exclude-group=serial \
+    --passthru-php="'-d' 'memory_limit=$MEMORY_LIMIT'" \
+    "$@" || parallel_status=$?
+
+echo "==> Serial phase: the 'serial' group, one process"
+# Pest exits 1 when it finds no test. Extra arguments such as `--testsuite` can leave this group empty, which is not a
+# failure, so the phase is skipped then.
+if php -d "memory_limit=$MEMORY_LIMIT" vendor/bin/pest --group=serial --list-tests "$@" 2>/dev/null | grep -q '^ - '; then
+    php -d "memory_limit=$MEMORY_LIMIT" vendor/bin/pest --group=serial "$@" || serial_status=$?
+else
+    echo "No test of the 'serial' group matches the given arguments."
+fi
+
+echo
+echo "Parallel phase exit status: $parallel_status"
+echo "Serial phase exit status:   $serial_status"
+
+if ((parallel_status != 0)); then
+    exit "$parallel_status"
+fi
+
+exit "$serial_status"

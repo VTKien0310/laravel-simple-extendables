@@ -40,7 +40,7 @@ class ConvertRequestBase64ToUploadedFileAction
 
     protected function convertBase64RequestParamToUploadedFile(Request $request, string $paramName): void
     {
-        $paramValue = $request->input($paramName);
+        $paramValue = $request->json($paramName);
 
         if (empty($paramValue)) {
             return;
@@ -110,7 +110,7 @@ class ConvertRequestBase64ToUploadedFileAction
 
     protected function convertBase64ArrayRequestParamToUploadedFile(Request $request, string $paramName): void
     {
-        $paramValue = $request->input($paramName);
+        $paramValue = $request->json($paramName);
 
         if (empty($paramValue)) {
             return;

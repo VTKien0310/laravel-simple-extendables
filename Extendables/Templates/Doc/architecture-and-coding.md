@@ -224,6 +224,8 @@ class Article extends Model
     - Anything that decides behavior — policy tables, permissions, mappings to other enums or types, predicates such
       as `isX()` — is business logic and belongs in an Action (`app/Features/{Feature}/Actions/`) that takes the enum
       as input, the same rule as for accessors.
+    - Exception: `BoolIntValueEnum::isTrue()` and `BoolIntValueEnum::isFalse()`. They only report the flag's own
+      value and decide nothing else, so read a flag with them (e.g. `$article->is_pinned->isTrue()`).
 - Enum values: to list a backed enum's values, write `collect(SomeEnum::cases())->toEnumValues()` (add `->all()`
   for an array). Don't use `array_column(SomeEnum::cases(), 'value')` or
   `array_map(fn ($case) => $case->value, SomeEnum::cases())`.
@@ -1347,6 +1349,12 @@ $this->app->bind(TranslationPort::class, fn () => $this->app->environment('testi
 - Must not create GET endpoints that modify data
 - Must not create GET endpoints that use or require a request body
 - Must not use query strings or route parameters as input to modify data; use them only to get or target data
+- Must read the request body with `$request->json()` or `$request->json()->all()`, and the query string with
+  `$request->query()` or `$request->query()->all()`. Use `$request->all()`, which merges both, only where both are
+  needed.
+    - Do not use `$request->input()`, which also merges the query string, or `$request->post()`, which is empty for a
+      JSON body.
+    - Read an uploaded file with `$request->file($key)`, which reads the multipart body only.
 - Should use `snake_case` for response fields and request parameters
 - Must use `0`/`1` (int) for booleans in request input and in responses, never JSON `true`/`false`.
     - Request input: validate a flag with `'integer', Rule::enum(BoolIntValueEnum::class)`, not Laravel's `boolean`

@@ -228,7 +228,3 @@ Macros are registered in `ExtendableServiceProvider.php`
 ### Collection macros
 
 - toEnumValues
-
-## Conventions and standards
-
-- [Eloquent model](./doc/model-conventions.md)

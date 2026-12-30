@@ -115,7 +115,8 @@ For Laravel < 11, register the library's service provider in `config/app.php`
     - ExtendableServiceProvider.php: the library service provider
 - Templates/
     - Agent/
-        - AGENTS.template.md: AI agent development guide template; see [AI agent setup](#ai-agent-setup)
+        - AGENTS.template.md: AI agent development guide template; see
+          [Project documentation and AI agent setup](#project-documentation-and-ai-agent-setup)
     - Bin/
         - pest-suite: test runner script template (parallel and serial Pest phases); copy to the project's `bin/`
     - Doc/
@@ -126,7 +127,8 @@ For Laravel < 11, register the library's service provider in `config/app.php`
     - Lang/
         - validation.php: validation error code template
     - Readme/
-        - README.md: readme template
+        - README.template.md: project README template; see
+          [Project documentation and AI agent setup](#project-documentation-and-ai-agent-setup)
     - Skills/: project-agnostic agent skills; copy into the project's skills directory (e.g. `.agents/skills/`,
       `.claude/skills/`, `.junie/skills/`)
         - code-review/: review uncommitted changes against the project conventions, with a risk-weighted verdict
@@ -197,19 +199,22 @@ Add the following middleware to the global middleware stack of your Laravel appl
 \App\Extendables\Core\Http\Middleware\EnsureRequestWantJsonMiddleware::class
 ```
 
-### AI agent setup
+### Project documentation and AI agent setup
 
-The agent guide and the review skills link to each other and to the convention documents by relative path. Copy them
-from `app/Extendables/Templates/` to these locations so the links work unchanged:
+The project README, the agent guide, and the review skills link to each other and to the convention documents by
+relative path. Copy them from `app/Extendables/Templates/` to these locations so the links work unchanged:
 
-| Template                   | Copy to                          |
-|:---------------------------|:---------------------------------|
-| `Agent/AGENTS.template.md` | `AGENTS.md`                      |
-| `Doc/*.md`                 | `doc/conventions-and-standards/` |
-| `Skills/*`                 | `.agents/skills/`                |
-| `Bin/pest-suite`           | `bin/pest-suite`                 |
+| Template                    | Copy to                          |
+|:----------------------------|:---------------------------------|
+| `Readme/README.template.md` | `README.md`                      |
+| `Agent/AGENTS.template.md`  | `AGENTS.md`                      |
+| `Doc/*.md`                  | `doc/conventions-and-standards/` |
+| `Skills/*`                  | `.agents/skills/`                |
+| `Bin/pest-suite`            | `bin/pest-suite`                 |
 
-- Replace every `{{PLACEHOLDER}}` in `AGENTS.md`, delete the sections that do not apply, and add the project's own rules.
+- Replace every `{{PLACEHOLDER}}` in `README.md` and `AGENTS.md`, delete the sections that do not apply, and add the
+  project's own content.
+- Create `doc/design-and-decision/` for the project's design and decision records, which both files link to.
 - Copy `code-review` together with `pr-review`, and `security-review` together with `security-pr-review`. Each pair
   shares one `references/REFERENCE.md`.
 - For Claude Code, link its paths to the same files from the project root:
@@ -234,3 +239,6 @@ Macros are registered in `ExtendableServiceProvider.php`
 - hashSha256
 - hashEachByteSha256
 
+### Collection macros
+
+- toEnumValues

@@ -51,6 +51,9 @@ each request so a reader can use it as a specification on its own.
 
 - When you add, remove, or change a route (path, middleware, request body, or response shape), add, delete, or update
   its documentation and examples in the same change.
+<!-- Optional: keep the next rule when the project documents its API as Postman collections. Delete this comment. -->
+- Before you create or edit anything under `{{API_DOCS_PATH}}`, use the [`api-docs`](.agents/skills/api-docs/SKILL.md)
+  skill. It holds the layout, naming, authoring, and response-coverage rules.
 
 ## Design and decision documentation
 

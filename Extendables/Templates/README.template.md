@@ -263,6 +263,11 @@ Macros are registered in `ExtendableServiceProvider.php`
 
 API endpoints are documented in `{{API_DOCS_PATH}}` as {{API_DOCS_FORMAT, e.g. Postman collections or OpenAPI}}.
 
+<!-- Optional: keep when the project documents its API as Postman collections. -->
+
+The authoring rules are in
+[`.agents/skills/api-docs/references/REFERENCE.md`](.agents/skills/api-docs/references/REFERENCE.md).
+
 ## System specification
 
 <!-- Optional: keep when the repository includes the system's specifications. -->

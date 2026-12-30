@@ -129,6 +129,7 @@ For Laravel < 11, register the library's service provider in `config/app.php`
       [Project documentation and AI agent setup](#project-documentation-and-ai-agent-setup)
     - Skills/: project-agnostic agent skills; copy into the project's skills directory (e.g. `.agents/skills/`,
       `.claude/skills/`, `.junie/skills/`)
+        - api-docs/: optional; write and maintain API documentation as Postman collections (schema 3.0.0 YAML)
         - code-review/: review uncommitted changes against the project conventions, with a risk-weighted verdict
         - interview/: interview the user about a plan, design, or decision until every branch is settled
         - pr-review/: review the diff between two branches with the `code-review` rules
@@ -215,6 +216,12 @@ relative path. Copy them from `app/Extendables/Templates/` to these locations so
 - Create `doc/design-and-decision/` for the project's design and decision records, which both files link to.
 - Copy `code-review` together with `pr-review`, and `security-review` together with `security-pr-review`. Each pair
   shares one `references/REFERENCE.md`.
+- Copy `api-docs` only when the project documents its API as Postman collections. Leave it out for another format, such
+  as OpenAPI. The skill is a starting point:
+    - Replace every `{{API_DOCS_PATH}}` in its `SKILL.md` and `references/REFERENCE.md` with the same path as in
+      `AGENTS.md`, without a trailing slash. Leave `{{baseUrl}}`, `{{accessToken}}`, and `{{variables}}` as they are:
+      they are Postman syntax.
+    - Add the project's modules, headers, and shared errors to **Project-specific rules** in `references/REFERENCE.md`.
 - For Claude Code, link its paths to the same files from the project root:
 
 ```shell

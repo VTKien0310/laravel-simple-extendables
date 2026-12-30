@@ -114,6 +114,8 @@ For Laravel < 11, register the library's service provider in `config/app.php`
 - Providers/
     - ExtendableServiceProvider.php: the library service provider
 - Templates/
+    - Agent/
+        - AGENTS.template.md: AI agent development guide template; see [AI agent setup](#ai-agent-setup)
     - Bin/
         - pest-suite: test runner script template (parallel and serial Pest phases); copy to the project's `bin/`
     - Doc/
@@ -127,7 +129,11 @@ For Laravel < 11, register the library's service provider in `config/app.php`
         - README.md: readme template
     - Skills/: project-agnostic agent skills; copy into the project's skills directory (e.g. `.agents/skills/`,
       `.claude/skills/`, `.junie/skills/`)
+        - code-review/: review uncommitted changes against the project conventions, with a risk-weighted verdict
         - interview/: interview the user about a plan, design, or decision until every branch is settled
+        - pr-review/: review the diff between two branches with the `code-review` rules
+        - security-pr-review/: review the diff between two branches with the `security-review` rules
+        - security-review/: review uncommitted changes for security vulnerabilities only
         - technical-writing/: write, edit, or review documentation, PR descriptions, and commit messages
     - Test/: test support templates; copy into the project's `tests/`
         - Support/
@@ -189,6 +195,28 @@ Add the following middleware to the global middleware stack of your Laravel appl
 
 ```php
 \App\Extendables\Core\Http\Middleware\EnsureRequestWantJsonMiddleware::class
+```
+
+### AI agent setup
+
+The agent guide and the review skills link to each other and to the convention documents by relative path. Copy them
+from `app/Extendables/Templates/` to these locations so the links work unchanged:
+
+| Template                   | Copy to                          |
+|:---------------------------|:---------------------------------|
+| `Agent/AGENTS.template.md` | `AGENTS.md`                      |
+| `Doc/*.md`                 | `doc/conventions-and-standards/` |
+| `Skills/*`                 | `.agents/skills/`                |
+| `Bin/pest-suite`           | `bin/pest-suite`                 |
+
+- Replace every `{{PLACEHOLDER}}` in `AGENTS.md`, delete the sections that do not apply, and add the project's own rules.
+- Copy `code-review` together with `pr-review`, and `security-review` together with `security-pr-review`. Each pair
+  shares one `references/REFERENCE.md`.
+- For Claude Code, link its paths to the same files from the project root:
+
+```shell
+ln -s AGENTS.md CLAUDE.md
+mkdir -p .claude && ln -s ../.agents/skills .claude/skills
 ```
 
 ## Macros

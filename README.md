@@ -114,9 +114,8 @@ For Laravel < 11, register the library's service provider in `config/app.php`
 - Providers/
     - ExtendableServiceProvider.php: the library service provider
 - Templates/
-    - Agent/
-        - AGENTS.template.md: AI agent development guide template; see
-          [Project documentation and AI agent setup](#project-documentation-and-ai-agent-setup)
+    - AGENTS.template.md: AI agent development guide template; see
+      [Project documentation and AI agent setup](#project-documentation-and-ai-agent-setup)
     - Bin/
         - pest-suite: test runner script template (parallel and serial Pest phases); copy to the project's `bin/`
     - Doc/
@@ -126,9 +125,8 @@ For Laravel < 11, register the library's service provider in `config/app.php`
         - security.md: security conventions template
     - Lang/
         - validation.php: validation error code template
-    - Readme/
-        - README.template.md: project README template; see
-          [Project documentation and AI agent setup](#project-documentation-and-ai-agent-setup)
+    - README.template.md: project README template; see
+      [Project documentation and AI agent setup](#project-documentation-and-ai-agent-setup)
     - Skills/: project-agnostic agent skills; copy into the project's skills directory (e.g. `.agents/skills/`,
       `.claude/skills/`, `.junie/skills/`)
         - code-review/: review uncommitted changes against the project conventions, with a risk-weighted verdict
@@ -206,8 +204,8 @@ relative path. Copy them from `app/Extendables/Templates/` to these locations so
 
 | Template                    | Copy to                          |
 |:----------------------------|:---------------------------------|
-| `Readme/README.template.md` | `README.md`                      |
-| `Agent/AGENTS.template.md`  | `AGENTS.md`                      |
+| `README.template.md`        | `README.md`                      |
+| `AGENTS.template.md`        | `AGENTS.md`                      |
 | `Doc/*.md`                  | `doc/conventions-and-standards/` |
 | `Skills/*`                  | `.agents/skills/`                |
 | `Bin/pest-suite`            | `bin/pest-suite`                 |

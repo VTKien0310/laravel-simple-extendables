@@ -26,10 +26,14 @@ class IndexQuery
     ) {}
 
     /**
+     * @template TBuilder of Builder|EloquentBuilder
+     *
+     * @param  TBuilder  $builder
      * @param  Filter[]  $allowedFilters
      * @param  Sort[]  $allowedSorts
      * @param  bool  $applySortPriority  Whether the `sort_priority` query parameter orders the row with that `id`
      *                                   first, before the client and default sorts. When false, it is ignored.
+     * @return TBuilder
      */
     public function handle(
         Builder|EloquentBuilder $builder,

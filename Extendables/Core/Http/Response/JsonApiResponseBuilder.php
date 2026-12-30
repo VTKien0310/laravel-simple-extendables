@@ -141,7 +141,7 @@ class JsonApiResponseBuilder implements ResponseBuilder
     /**
      * {@inheritDoc}
      */
-    public function responseTooManyRequests(string $errorCode, string $message = null): JsonResponse
+    public function responseTooManyRequests(string $errorCode, ?string $message = null): JsonResponse
     {
         return $this->makeErrorResponse($errorCode, $message, Response::HTTP_TOO_MANY_REQUESTS);
     }

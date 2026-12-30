@@ -31,7 +31,7 @@ The class types below have examples in [Class types](#class-types); the example 
 
 - Console/:
     - ArtisanCommand/registry.php: registry of the features' Artisan command directories
-    - Queue/: queue names and queue URL resolution
+    - Queue/: queue names and their resolution from the configuration
     - console.php: local scheduler and other Artisan command registrations
 - Constants/: application-wide constants
 - Enums/: application-wide enums
@@ -80,7 +80,7 @@ The class types below have examples in [Class types](#class-types); the example 
 ### tests/
 
 - Architecture/: `arch()` preset rules (banned functions, security preset, ...)
-- Console/: tests for `app/Console/` (queue URL resolution and registry)
+- Console/: tests for `app/Console/` (queue name resolution and registry)
 - Extendables/: tests for `app/Extendables/`
 - Factories/: test data factories on the house `Tests\TestFactory` abstract (`new()`/`create()`/`times()`) —
   independent of `database/factories/` and seeders, deliberately
@@ -597,7 +597,7 @@ Route::prefix('api/admin')
     ->middleware(['api', 'auth:admin'])
     ->group(function () {
         // Loads app/Http/Admin/Endpoints/Article/admin-article-routes.php
-        RouteInvoker::invokeResourceRoute('article', app_path('Http/Admin'), 'admin');
+        RouteInvoker::invokeResourceRoute('article', 'Http/Admin', 'admin');
     });
 ```
 
@@ -1167,7 +1167,7 @@ class GenerateArticleThumbnailJob implements ShouldQueue
 
     public function __construct(public readonly int $articleId)
     {
-        $this->onQueue(QueueManager::fileProcessingQueueUrl());
+        $this->onQueue(QueueManager::fileProcessingQueue());
     }
 
     public function handle(GenerateArticleThumbnailAction $generateArticleThumbnailAction): void
@@ -1201,7 +1201,7 @@ class ArticlePublishedMail extends ExtendableMailable
         public readonly string $articleTitle,
         private readonly FormatArticleTitleAction $formatArticleTitleAction,
     ) {
-        $this->onQueue(QueueManager::notificationQueueUrl());
+        $this->onQueue(QueueManager::notificationQueue());
         $this->afterCommit();
     }
 

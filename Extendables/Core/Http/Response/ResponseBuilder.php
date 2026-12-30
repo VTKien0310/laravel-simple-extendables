@@ -69,7 +69,7 @@ interface ResponseBuilder
      * @param  string|null  $message
      * @return JsonResponse
      */
-    public function responseTooManyRequests(string $errorCode, string $message = null): JsonResponse;
+    public function responseTooManyRequests(string $errorCode, ?string $message = null): JsonResponse;
 
     /**
      * @param  string  $errorCode

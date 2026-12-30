@@ -21,7 +21,7 @@ class RouteInvoker
             $routeFileName = $fileNamePrefix.'-'.$routeFileName;
         }
 
-        self::invokeRoute("$filePath/$dirName/$routeFileName", $options);
+        self::invokeRoute("$filePath/Endpoints/$dirName/$routeFileName", $options);
     }
 
     public static function invokeApiResourceRoute(string $resource, array $options = []): void

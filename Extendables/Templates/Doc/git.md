@@ -1,7 +1,7 @@
 # Git conventions and standards
 
-These rules cover branches, pull requests, and commit messages. The `git-branching`, `git-commit`, and `pr-open` skills
-apply them and cite this document by section number, so keep the numbered sections in their current order.
+These rules cover branches, pull requests, and commit messages. The `git-branching` and `git-commit` skills apply them
+and cite this document by section number, so keep the numbered sections in their current order.
 
 ## 1. Git flow
 
